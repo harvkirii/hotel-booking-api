@@ -1,0 +1,74 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         Role      @default(USER)
+  createdAt    DateTime  @default(now())
+  bookings     Booking[]
+
+  @@map("users")
+}
+
+model RoomType {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique
+  description String?
+  rooms       Room[]
+
+  @@map("room_types")
+}
+
+model Room {
+  id            Int       @id @default(autoincrement())
+  number        String    @unique
+  floor         Int
+  capacity      Int
+  pricePerNight Decimal   @db.Decimal(10, 2)
+  isActive      Boolean   @default(true)
+  roomTypeId    Int
+  roomType      RoomType  @relation(fields: [roomTypeId], references: [id], onDelete: Restrict)
+  bookings      Booking[]
+
+  @@map("rooms")
+}
+
+model Booking {
+  id          Int           @id @default(autoincrement())
+  userId      Int
+  roomId      Int
+  checkIn     DateTime      @db.Date
+  checkOut    DateTime      @db.Date
+  guestsCount Int
+  totalPrice  Decimal       @db.Decimal(10, 2)
+  status      BookingStatus @default(PENDING)
+  createdAt   DateTime      @default(now())
+  user        User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  room        Room          @relation(fields: [roomId], references: [id], onDelete: Restrict)
+
+  @@index([roomId, checkIn, checkOut])
+  @@index([userId])
+  @@map("bookings")
+}
