@@ -31,6 +31,10 @@ export class AppError extends Error {
     return new AppError(409, 'CONFLICT', message, details);
   }
 
+  static tooManyRequests(message = 'Too many requests, please try again later') {
+    return new AppError(429, 'TOO_MANY_REQUESTS', message);
+  }
+
   static internal(message = 'Internal server error') {
     return new AppError(500, 'INTERNAL_ERROR', message);
   }
