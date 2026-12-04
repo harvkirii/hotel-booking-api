@@ -9,7 +9,7 @@
     "start": "node src/server.js",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test": "node --test",
+    "test": "node --env-file=.env.test tests/helpers/prepare-db.js && node --env-file=.env.test --test --test-concurrency=1",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:seed": "node prisma/seed.js",
