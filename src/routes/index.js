@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import authRoutes from './auth.routes.js';
+import bookingRoutes from './booking.routes.js';
 import roomRoutes from './room.routes.js';
 import roomTypeRoutes from './roomType.routes.js';
 
@@ -12,5 +13,6 @@ router.get('/health', (req, res) => {
 router.use('/auth', authRoutes);
 router.use('/room-types', roomTypeRoutes);
 router.use('/rooms', roomRoutes);
+router.use('/bookings', bookingRoutes);
 
 export default router;

@@ -11,6 +11,8 @@ function fromPrismaError(error) {
       return AppError.conflict('Operation conflicts with related data');
     case 'P2025':
       return AppError.notFound('Resource not found');
+    case 'P2034':
+      return AppError.conflict('Concurrent request conflict, please try again');
     default:
       return null;
   }
