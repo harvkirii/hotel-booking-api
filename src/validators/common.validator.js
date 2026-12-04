@@ -12,6 +12,8 @@ function integerFromString(min, max, message) {
 
 export const idSchema = integerFromString(1, MAX_INT, 'Must be a positive integer');
 
+export const bodyIdSchema = z.number().int().min(1).max(MAX_INT);
+
 export const idParamsSchema = z.object({ id: idSchema });
 
 export const paginationQuerySchema = z.object({
@@ -19,8 +21,8 @@ export const paginationQuerySchema = z.object({
   limit: integerFromString(1, 50, 'Must be an integer between 1 and 50').default(10),
 });
 
-export const dateSchema = z
-  .iso.date({ error: 'Must be a valid date in YYYY-MM-DD format' })
+export const dateSchema = z.iso
+  .date({ error: 'Must be a valid date in YYYY-MM-DD format' })
   .transform((value) => new Date(value));
 
 export function toPatchSchema(schema) {
