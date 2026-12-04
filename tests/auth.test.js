@@ -16,9 +16,9 @@ describe('POST /api/auth/register', () => {
       .send({ email: email.toUpperCase(), name: 'Test', password: PASSWORD, role: 'ADMIN' });
 
     assert.equal(res.status, 201);
-    assert.equal(res.body.user.email, email);
-    assert.equal(res.body.user.role, 'USER');
-    assert.ok(!('passwordHash' in res.body.user));
+    assert.equal(res.body.data.email, email);
+    assert.equal(res.body.data.role, 'USER');
+    assert.ok(!('passwordHash' in res.body.data));
 
     const stored = await prisma.user.findUnique({ where: { email } });
     assert.equal(stored.role, 'USER');
@@ -111,7 +111,7 @@ describe('GET /api/auth/me', () => {
     const res = await api.get('/api/auth/me').set(bearer(user.token));
 
     assert.equal(res.status, 200);
-    assert.equal(res.body.user.id, user.id);
-    assert.ok(!('passwordHash' in res.body.user));
+    assert.equal(res.body.data.id, user.id);
+    assert.ok(!('passwordHash' in res.body.data));
   });
 });

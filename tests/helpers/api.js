@@ -32,7 +32,7 @@ export async function registerUser(prefix) {
   const res = await api.post('/api/auth/register').send({ email, name: 'Test User', password });
   const token = await loginAs(email, password);
 
-  return { id: res.body.user.id, email, password, token };
+  return { id: res.body.data.id, email, password, token };
 }
 
 export async function createTestRoom(adminToken, overrides = {}) {

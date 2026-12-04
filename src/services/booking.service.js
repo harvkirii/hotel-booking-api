@@ -1,6 +1,6 @@
 import { prisma } from '../config/prisma.js';
 import { AppError } from '../utils/AppError.js';
-import { buildPaginationMeta } from '../utils/pagination.js';
+import { paginate } from '../utils/pagination.js';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const MAX_NIGHTS = 30;
@@ -97,26 +97,19 @@ async function findBookingOrThrow(id, db = prisma) {
   return booking;
 }
 
-export async function listBookings(currentUser, { page, limit, status, roomId, dateFrom, dateTo }) {
-  const where = {
-    userId: currentUser.role === 'ADMIN' ? undefined : currentUser.id,
-    status,
-    roomId,
-    checkIn: { gte: dateFrom, lte: dateTo },
-  };
-
-  const [data, total] = await prisma.$transaction([
-    prisma.booking.findMany({
-      where,
-      include: bookingInclude,
-      orderBy: [{ checkIn: 'desc' }, { id: 'desc' }],
-      skip: (page - 1) * limit,
-      take: limit,
-    }),
-    prisma.booking.count({ where }),
-  ]);
-
-  return { data, meta: buildPaginationMeta({ page, limit, total }) };
+export function listBookings(currentUser, { page, limit, status, roomId, dateFrom, dateTo }) {
+  return paginate(prisma.booking, {
+    page,
+    limit,
+    where: {
+      userId: currentUser.role === 'ADMIN' ? undefined : currentUser.id,
+      status,
+      roomId,
+      checkIn: { gte: dateFrom, lte: dateTo },
+    },
+    include: bookingInclude,
+    orderBy: [{ checkIn: 'desc' }, { id: 'desc' }],
+  });
 }
 
 export async function getBooking(id, currentUser) {

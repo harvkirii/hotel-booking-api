@@ -1,6 +1,6 @@
 import { prisma } from '../config/prisma.js';
 import { AppError } from '../utils/AppError.js';
-import { buildPaginationMeta } from '../utils/pagination.js';
+import { paginate } from '../utils/pagination.js';
 
 const publicUserSelect = {
   id: true,
@@ -10,18 +10,13 @@ const publicUserSelect = {
   createdAt: true,
 };
 
-export async function listUsers({ page, limit }) {
-  const [data, total] = await prisma.$transaction([
-    prisma.user.findMany({
-      select: publicUserSelect,
-      orderBy: { id: 'asc' },
-      skip: (page - 1) * limit,
-      take: limit,
-    }),
-    prisma.user.count(),
-  ]);
-
-  return { data, meta: buildPaginationMeta({ page, limit, total }) };
+export function listUsers({ page, limit }) {
+  return paginate(prisma.user, {
+    page,
+    limit,
+    select: publicUserSelect,
+    orderBy: { id: 'asc' },
+  });
 }
 
 export function updateUserRole(targetId, role, currentUser) {

@@ -1,6 +1,6 @@
 import { prisma } from '../config/prisma.js';
 import { AppError } from '../utils/AppError.js';
-import { buildPaginationMeta } from '../utils/pagination.js';
+import { paginate } from '../utils/pagination.js';
 
 const BLOCKING_BOOKING_STATUSES = ['PENDING', 'CONFIRMED'];
 const withRoomType = { roomType: true };
@@ -20,7 +20,7 @@ async function assertRoomTypeExists(roomTypeId) {
   }
 }
 
-export async function listRooms({
+export function listRooms({
   page,
   limit,
   roomTypeId,
@@ -30,34 +30,27 @@ export async function listRooms({
   checkIn,
   checkOut,
 }) {
-  const where = {
-    roomTypeId,
-    capacity: capacity === undefined ? undefined : { gte: capacity },
-    pricePerNight: { gte: minPrice, lte: maxPrice },
-    bookings:
-      checkIn === undefined
-        ? undefined
-        : {
-            none: {
-              status: { in: BLOCKING_BOOKING_STATUSES },
-              checkIn: { lt: checkOut },
-              checkOut: { gt: checkIn },
+  return paginate(prisma.room, {
+    page,
+    limit,
+    where: {
+      roomTypeId,
+      capacity: capacity === undefined ? undefined : { gte: capacity },
+      pricePerNight: { gte: minPrice, lte: maxPrice },
+      bookings:
+        checkIn === undefined
+          ? undefined
+          : {
+              none: {
+                status: { in: BLOCKING_BOOKING_STATUSES },
+                checkIn: { lt: checkOut },
+                checkOut: { gt: checkIn },
+              },
             },
-          },
-  };
-
-  const [data, total] = await prisma.$transaction([
-    prisma.room.findMany({
-      where,
-      include: withRoomType,
-      orderBy: { number: 'asc' },
-      skip: (page - 1) * limit,
-      take: limit,
-    }),
-    prisma.room.count({ where }),
-  ]);
-
-  return { data, meta: buildPaginationMeta({ page, limit, total }) };
+    },
+    include: withRoomType,
+    orderBy: { number: 'asc' },
+  });
 }
 
 export async function getRoom(id) {

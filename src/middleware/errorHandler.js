@@ -1,7 +1,5 @@
-import { ZodError } from 'zod';
 import { Prisma } from '../generated/prisma/client.ts';
 import { AppError } from '../utils/AppError.js';
-import { formatZodIssues } from '../utils/formatZodIssues.js';
 
 function fromPrismaError(error) {
   switch (error.code) {
@@ -23,10 +21,6 @@ function toAppError(error) {
     return error;
   }
 
-  if (error instanceof ZodError) {
-    return AppError.validation(formatZodIssues(error));
-  }
-
   if (error.type === 'entity.parse.failed') {
     return AppError.badRequest('Invalid JSON in request body');
   }
@@ -45,6 +39,13 @@ function toAppError(error) {
   return AppError.internal();
 }
 
+function logInternalError(error, req) {
+  const isPrismaError = error.name?.startsWith('PrismaClient');
+  const details = isPrismaError ? `${error.name} ${error.code ?? error.errorCode ?? ''}` : error;
+
+  console.error(`${req.method} ${req.originalUrl}`, details);
+}
+
 export function errorHandler(error, req, res, next) {
   if (res.headersSent) {
     return next(error);
@@ -53,7 +54,7 @@ export function errorHandler(error, req, res, next) {
   const appError = toAppError(error);
 
   if (appError.statusCode === 500) {
-    console.error(error);
+    logInternalError(error, req);
   }
 
   res.status(appError.statusCode).json({
