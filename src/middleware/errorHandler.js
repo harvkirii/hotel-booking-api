@@ -1,6 +1,7 @@
 import { ZodError } from 'zod';
 import { Prisma } from '../generated/prisma/client.ts';
 import { AppError } from '../utils/AppError.js';
+import { formatZodIssues } from '../utils/formatZodIssues.js';
 
 function fromPrismaError(error) {
   switch (error.code) {
@@ -21,9 +22,7 @@ function toAppError(error) {
   }
 
   if (error instanceof ZodError) {
-    return AppError.validation(
-      error.issues.map(({ path, message }) => ({ path: path.join('.'), message })),
-    );
+    return AppError.validation(formatZodIssues(error));
   }
 
   if (error.type === 'entity.parse.failed') {
