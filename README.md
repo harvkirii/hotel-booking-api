@@ -1,5 +1,10 @@
 # Hotel Booking API
 
+![Node.js](https://img.shields.io/badge/Node.js-24_LTS-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+
 REST API для системы бронирования гостиничных номеров. Курсовая работа по ПМ4 «Разработка браузерных приложений», специальность 06130100 «Программное обеспечение (по видам)».
 
 Приложение позволяет просматривать номера и типы номеров, регистрироваться, входить в систему и бронировать номера на даты. Администратор управляет номерами, типами номеров и ролями пользователей. Данные хранятся в PostgreSQL, доступ к ним идёт через Prisma ORM.
@@ -24,22 +29,24 @@ REST API для системы бронирования гостиничных �
 
 ## Стек технологий
 
-| Назначение | Технология |
-| --- | --- |
-| Платформа | Node.js 24 LTS (JavaScript, ES Modules) |
-| Веб-фреймворк | Express 5 |
-| ORM | Prisma 7 + адаптер `@prisma/adapter-pg` |
-| База данных | PostgreSQL |
-| Валидация | zod |
-| Пароли | argon2 (Argon2id) |
-| Токены | jsonwebtoken (JWT, алгоритм HS256) |
-| Защита | helmet, cors, express-rate-limit |
-| Конфигурация | dotenv |
-| Качество кода | ESLint (flat config), Prettier |
-| Тесты | node:test, supertest |
-| Контроль версий | Git, GitHub |
+| Назначение      | Технология                              |
+| --------------- | --------------------------------------- |
+| Платформа       | Node.js 24 LTS (JavaScript, ES Modules) |
+| Веб-фреймворк   | Express 5                               |
+| ORM             | Prisma 7 + адаптер `@prisma/adapter-pg` |
+| База данных     | PostgreSQL                              |
+| Валидация       | zod                                     |
+| Пароли          | argon2 (Argon2id)                       |
+| Токены          | jsonwebtoken (JWT, алгоритм HS256)      |
+| Защита          | helmet, cors, express-rate-limit        |
+| Конфигурация    | dotenv                                  |
+| Качество кода   | ESLint (flat config), Prettier          |
+| Тесты           | node:test, supertest                    |
+| Контроль версий | Git, GitHub                             |
 
 ## ER-диаграмма
+
+Диаграмма в виде картинки: [docs/er-diagram.png](docs/er-diagram.png).
 
 ```mermaid
 erDiagram
@@ -89,18 +96,18 @@ erDiagram
 
 ### Таблицы
 
-| Таблица | Модель Prisma | Назначение |
-| --- | --- | --- |
-| `users` | `User` | Пользователи и администраторы |
-| `room_types` | `RoomType` | Типы номеров (Standard, Deluxe, Suite) |
-| `rooms` | `Room` | Номера гостиницы |
-| `bookings` | `Booking` | Бронирования номеров пользователями |
+| Таблица      | Модель Prisma | Назначение                             |
+| ------------ | ------------- | -------------------------------------- |
+| `users`      | `User`        | Пользователи и администраторы          |
+| `room_types` | `RoomType`    | Типы номеров (Standard, Deluxe, Suite) |
+| `rooms`      | `Room`        | Номера гостиницы                       |
+| `bookings`   | `Booking`     | Бронирования номеров пользователями    |
 
 ### Перечисления (enum)
 
-| Enum | Значения | Где используется |
-| --- | --- | --- |
-| `Role` | `USER`, `ADMIN` | `users.role` (по умолчанию `USER`) |
+| Enum            | Значения                                         | Где используется                           |
+| --------------- | ------------------------------------------------ | ------------------------------------------ |
+| `Role`          | `USER`, `ADMIN`                                  | `users.role` (по умолчанию `USER`)         |
 | `BookingStatus` | `PENDING`, `CONFIRMED`, `CANCELLED`, `COMPLETED` | `bookings.status` (по умолчанию `PENDING`) |
 
 ### Правила целостности
@@ -117,13 +124,13 @@ erDiagram
 HTTP-запрос → Route → Middleware → Controller → Service → Prisma → PostgreSQL
 ```
 
-| Слой | Каталог | Ответственность |
-| --- | --- | --- |
-| Route | `src/routes` | Адреса и порядок middleware (`requireAuth`, `validate`) |
-| Middleware | `src/middleware` | Аутентификация, роли, валидация, лимиты, обработка ошибок |
-| Controller | `src/controllers` | Принимает запрос, вызывает сервис, отправляет ответ (без логики) |
-| Service | `src/services` | Вся бизнес-логика и обращения к базе |
-| Prisma | `src/config/prisma.js`, `prisma/schema.prisma` | Доступ к PostgreSQL |
+| Слой       | Каталог                                        | Ответственность                                                  |
+| ---------- | ---------------------------------------------- | ---------------------------------------------------------------- |
+| Route      | `src/routes`                                   | Адреса и порядок middleware (`requireAuth`, `validate`)          |
+| Middleware | `src/middleware`                               | Аутентификация, роли, валидация, лимиты, обработка ошибок        |
+| Controller | `src/controllers`                              | Принимает запрос, вызывает сервис, отправляет ответ (без логики) |
+| Service    | `src/services`                                 | Вся бизнес-логика и обращения к базе                             |
+| Prisma     | `src/config/prisma.js`, `prisma/schema.prisma` | Доступ к PostgreSQL                                              |
 
 ```
 hotel-booking-api/
@@ -215,11 +222,11 @@ npm run db:migrate
 npm run db:seed
 ```
 
-| Команда | Что делает | Ожидаемый результат |
-| --- | --- | --- |
-| `npm run db:generate` | Создаёт клиент Prisma в `src/generated/prisma` | `Generated Prisma Client` |
-| `npm run db:migrate` | Применяет миграции и создаёт таблицы | `Your database is now in sync with your schema` |
-| `npm run db:seed` | Заполняет базу тестовыми данными | `Seed completed: 3 users, 3 room types, 10 rooms, 5 bookings` |
+| Команда               | Что делает                                     | Ожидаемый результат                                           |
+| --------------------- | ---------------------------------------------- | ------------------------------------------------------------- |
+| `npm run db:generate` | Создаёт клиент Prisma в `src/generated/prisma` | `Generated Prisma Client`                                     |
+| `npm run db:migrate`  | Применяет миграции и создаёт таблицы           | `Your database is now in sync with your schema`               |
+| `npm run db:seed`     | Заполняет базу тестовыми данными               | `Seed completed: 3 users, 3 room types, 10 rooms, 5 bookings` |
 
 Seed можно запускать повторно: дубликаты не создаются.
 
@@ -241,32 +248,32 @@ curl http://localhost:3000/api/health
 
 ## Переменные окружения
 
-| Переменная | Обязательна | Описание | Пример |
-| --- | --- | --- | --- |
-| `DATABASE_URL` | да | Строка подключения к PostgreSQL | `postgresql://postgres:пароль@localhost:5432/hotel_booking?schema=public` |
-| `PORT` | нет (3000) | Порт сервера | `3000` |
-| `JWT_SECRET` | да | Секрет подписи JWT, минимум 32 символа | случайная строка |
-| `JWT_EXPIRES_IN` | нет (`1h`) | Срок жизни токена | `1h` |
-| `CORS_ORIGIN` | да | Разрешённый адрес фронтенда | `http://localhost:5173` |
-| `SEED_ADMIN_EMAIL` | для seed | Email администратора | `admin@example.com` |
-| `SEED_ADMIN_PASSWORD` | для seed | Пароль администратора, минимум 8 символов | ваш пароль |
-| `AUTH_RATE_LIMIT_MAX` | нет (10) | Лимит запросов на регистрацию и вход за 15 минут | `10` |
+| Переменная            | Обязательна | Описание                                         | Пример                                                                    |
+| --------------------- | ----------- | ------------------------------------------------ | ------------------------------------------------------------------------- |
+| `DATABASE_URL`        | да          | Строка подключения к PostgreSQL                  | `postgresql://postgres:пароль@localhost:5432/hotel_booking?schema=public` |
+| `PORT`                | нет (3000)  | Порт сервера                                     | `3000`                                                                    |
+| `JWT_SECRET`          | да          | Секрет подписи JWT, минимум 32 символа           | случайная строка                                                          |
+| `JWT_EXPIRES_IN`      | нет (`1h`)  | Срок жизни токена                                | `1h`                                                                      |
+| `CORS_ORIGIN`         | да          | Разрешённый адрес фронтенда                      | `http://localhost:5173`                                                   |
+| `SEED_ADMIN_EMAIL`    | для seed    | Email администратора                             | `admin@example.com`                                                       |
+| `SEED_ADMIN_PASSWORD` | для seed    | Пароль администратора, минимум 8 символов        | ваш пароль                                                                |
+| `AUTH_RATE_LIMIT_MAX` | нет (10)    | Лимит запросов на регистрацию и вход за 15 минут | `10`                                                                      |
 
 Если `JWT_SECRET` короче 32 символов или нет `DATABASE_URL`, приложение не запускается и выводит `Invalid environment variables`.
 
 ## Команды npm
 
-| Команда | Назначение |
-| --- | --- |
-| `npm run dev` | Запуск с автоперезапуском |
-| `npm start` | Обычный запуск |
-| `npm run lint` | Проверка кода ESLint |
-| `npm run format` | Форматирование Prettier |
-| `npm test` | Автотесты (на отдельной тестовой базе) |
-| `npm run db:generate` | Генерация клиента Prisma |
-| `npm run db:migrate` | Создание и применение миграций |
-| `npm run db:seed` | Тестовые данные |
-| `npm run db:reset` | Полное пересоздание базы и повторное заполнение (удаляет все данные) |
+| Команда               | Назначение                                                           |
+| --------------------- | -------------------------------------------------------------------- |
+| `npm run dev`         | Запуск с автоперезапуском                                            |
+| `npm start`           | Обычный запуск                                                       |
+| `npm run lint`        | Проверка кода ESLint                                                 |
+| `npm run format`      | Форматирование Prettier                                              |
+| `npm test`            | Автотесты (на отдельной тестовой базе)                               |
+| `npm run db:generate` | Генерация клиента Prisma                                             |
+| `npm run db:migrate`  | Создание и применение миграций                                       |
+| `npm run db:seed`     | Тестовые данные                                                      |
+| `npm run db:reset`    | Полное пересоздание базы и повторное заполнение (удаляет все данные) |
 
 ## Тесты
 
@@ -295,11 +302,11 @@ curl http://localhost:3000/api/health
 
 Создаются командой `npm run db:seed` (только демо-данные для локальной базы; не запускайте seed на рабочем сервере).
 
-| Роль | Email | Пароль |
-| --- | --- | --- |
+| Роль  | Email                                        | Пароль                                          |
+| ----- | -------------------------------------------- | ----------------------------------------------- |
 | ADMIN | значение `SEED_ADMIN_EMAIL` из вашего `.env` | значение `SEED_ADMIN_PASSWORD` из вашего `.env` |
-| USER | `anna@example.com` | `User12345` |
-| USER | `boris@example.com` | `User12345` |
+| USER  | `anna@example.com`                           | `User12345`                                     |
+| USER  | `boris@example.com`                          | `User12345`                                     |
 
 Seed создаёт также 3 типа номеров (Standard, Deluxe, Suite), 10 номеров (101–104, 201–204, 301–302) и 5 броней в разных статусах.
 
@@ -357,31 +364,31 @@ Invoke-WebRequest -Method Post -Uri http://localhost:3000/api/rooms -ContentType
 
 Ожидаемые результаты:
 
-| Кто | Код | `error.code` |
-| --- | --- | --- |
-| Гость | 401 | `UNAUTHORIZED` |
-| Обычный пользователь | 403 | `FORBIDDEN` |
-| Администратор | 201 | (создан номер, в ответе `data`) |
+| Кто                  | Код | `error.code`                    |
+| -------------------- | --- | ------------------------------- |
+| Гость                | 401 | `UNAUTHORIZED`                  |
+| Обычный пользователь | 403 | `FORBIDDEN`                     |
+| Администратор        | 201 | (создан номер, в ответе `data`) |
 
 Аналогично проверяется доступ к чужой брони: пользователь получает `403` на `GET /api/bookings/:id` чужой брони, администратор получает `200`.
 
 ## Матрица прав
 
-| Действие | Гость | USER | ADMIN |
-| --- | :---: | :---: | :---: |
-| Проверка работы (`GET /api/health`) | да | да | да |
-| Регистрация и вход | да | да | да |
-| Свой профиль (`GET /api/auth/me`) | нет (401) | да | да |
-| Просмотр типов номеров и номеров | да | да | да |
-| Создание, изменение, удаление типов номеров и номеров | нет (401) | нет (403) | да |
-| Создание брони | нет (401) | да | да |
-| Список броней | нет (401) | только свои | все |
-| Просмотр брони по `id` | нет (401) | только своей | любой |
-| Изменение брони: даты, число гостей, отмена | нет (401) | только своей, пока статус `PENDING` или `CONFIRMED` | любой |
-| Изменение брони: любой другой статус | нет (401) | нет (403) | да |
-| Удаление брони | нет (401) | только своей | любой |
-| Список пользователей | нет (401) | нет (403) | да |
-| Смена роли пользователя | нет (401) | нет (403) | да |
+| Действие                                              |   Гость   |                        USER                         | ADMIN |
+| ----------------------------------------------------- | :-------: | :-------------------------------------------------: | :---: |
+| Проверка работы (`GET /api/health`)                   |    да     |                         да                          |  да   |
+| Регистрация и вход                                    |    да     |                         да                          |  да   |
+| Свой профиль (`GET /api/auth/me`)                     | нет (401) |                         да                          |  да   |
+| Просмотр типов номеров и номеров                      |    да     |                         да                          |  да   |
+| Создание, изменение, удаление типов номеров и номеров | нет (401) |                      нет (403)                      |  да   |
+| Создание брони                                        | нет (401) |                         да                          |  да   |
+| Список броней                                         | нет (401) |                     только свои                     |  все  |
+| Просмотр брони по `id`                                | нет (401) |                    только своей                     | любой |
+| Изменение брони: даты, число гостей, отмена           | нет (401) | только своей, пока статус `PENDING` или `CONFIRMED` | любой |
+| Изменение брони: любой другой статус                  | нет (401) |                      нет (403)                      |  да   |
+| Удаление брони                                        | нет (401) |                    только своей                     | любой |
+| Список пользователей                                  | нет (401) |                      нет (403)                      |  да   |
+| Смена роли пользователя                               | нет (401) |                      нет (403)                      |  да   |
 
 ## Общие правила API
 
@@ -413,25 +420,23 @@ Invoke-WebRequest -Method Post -Uri http://localhost:3000/api/rooms -ContentType
   "error": {
     "code": "VALIDATION_ERROR",
     "message": "Validation failed",
-    "details": [
-      { "field": "email", "message": "Invalid email address" }
-    ]
+    "details": [{ "field": "email", "message": "Invalid email address" }]
   }
 }
 ```
 
 `details` содержит список ошибок полей для `VALIDATION_ERROR` и `null` для остальных ошибок.
 
-| HTTP | `error.code` | Когда возникает |
-| --- | --- | --- |
-| 400 | `VALIDATION_ERROR` | Неверные поля, типы, значения, правила дат |
-| 400 | `BAD_REQUEST` | Невалидный JSON, слишком большое тело |
-| 401 | `UNAUTHORIZED` | Нет токена, токен неверный или просрочен, неверный email или пароль |
-| 403 | `FORBIDDEN` | Недостаточно прав |
-| 404 | `NOT_FOUND` | Объект или маршрут не найден |
-| 409 | `CONFLICT` | Дубликат, пересечение дат, удаление связанных данных |
-| 429 | `TOO_MANY_REQUESTS` | Превышен лимит запросов на регистрацию и вход (10 за 15 минут) |
-| 500 | `INTERNAL_ERROR` | Внутренняя ошибка сервера (детали клиенту не раскрываются) |
+| HTTP | `error.code`        | Когда возникает                                                     |
+| ---- | ------------------- | ------------------------------------------------------------------- |
+| 400  | `VALIDATION_ERROR`  | Неверные поля, типы, значения, правила дат                          |
+| 400  | `BAD_REQUEST`       | Невалидный JSON, слишком большое тело                               |
+| 401  | `UNAUTHORIZED`      | Нет токена, токен неверный или просрочен, неверный email или пароль |
+| 403  | `FORBIDDEN`         | Недостаточно прав                                                   |
+| 404  | `NOT_FOUND`         | Объект или маршрут не найден                                        |
+| 409  | `CONFLICT`          | Дубликат, пересечение дат, удаление связанных данных                |
+| 429  | `TOO_MANY_REQUESTS` | Превышен лимит запросов на регистрацию и вход (10 за 15 минут)      |
+| 500  | `INTERNAL_ERROR`    | Внутренняя ошибка сервера (детали клиенту не раскрываются)          |
 
 Ответы `401`, `403` и `404` на маршруты с `id` и защитой одинаковы для всех эндпоинтов ниже, поэтому в таблицах ошибок приведены только характерные для эндпоинта случаи, а общий пример для каждого кода дан здесь:
 
@@ -445,26 +450,26 @@ Invoke-WebRequest -Method Post -Uri http://localhost:3000/api/rooms -ContentType
 
 Всего реализовано 21 эндпоинт.
 
-| Группа | Эндпоинты |
-| --- | --- |
-| Служебные | `GET /api/health` |
-| Аутентификация | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` |
-| Типы номеров | `GET /api/room-types`, `GET /api/room-types/:id`, `POST /api/room-types`, `PATCH /api/room-types/:id`, `DELETE /api/room-types/:id` |
-| Номера | `GET /api/rooms`, `GET /api/rooms/:id`, `POST /api/rooms`, `PATCH /api/rooms/:id`, `DELETE /api/rooms/:id` |
-| Бронирования | `GET /api/bookings`, `GET /api/bookings/:id`, `POST /api/bookings`, `PATCH /api/bookings/:id`, `DELETE /api/bookings/:id` |
-| Пользователи | `GET /api/users`, `PATCH /api/users/:id/role` |
+| Группа         | Эндпоинты                                                                                                                           |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Служебные      | `GET /api/health`                                                                                                                   |
+| Аутентификация | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`                                                               |
+| Типы номеров   | `GET /api/room-types`, `GET /api/room-types/:id`, `POST /api/room-types`, `PATCH /api/room-types/:id`, `DELETE /api/room-types/:id` |
+| Номера         | `GET /api/rooms`, `GET /api/rooms/:id`, `POST /api/rooms`, `PATCH /api/rooms/:id`, `DELETE /api/rooms/:id`                          |
+| Бронирования   | `GET /api/bookings`, `GET /api/bookings/:id`, `POST /api/bookings`, `PATCH /api/bookings/:id`, `DELETE /api/bookings/:id`           |
+| Пользователи   | `GET /api/users`, `PATCH /api/users/:id/role`                                                                                       |
 
 ### Служебные
 
 #### GET /api/health
 
-| | |
-| --- | --- |
+|            |                               |
+| ---------- | ----------------------------- |
 | Назначение | Проверка, что сервер работает |
-| Доступ | Все (гость) |
-| Заголовки | нет |
-| Параметры | нет |
-| Успех | `200 OK` |
+| Доступ     | Все (гость)                   |
+| Заголовки  | нет                           |
+| Параметры  | нет                           |
+| Успех      | `200 OK`                      |
 
 Response Body:
 
@@ -476,13 +481,13 @@ Response Body:
 
 #### POST /api/auth/register
 
-| | |
-| --- | --- |
+|            |                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------ |
 | Назначение | Регистрация нового пользователя. Роль всегда `USER`: поле `role` в теле игнорируется |
-| Доступ | Все (гость). Лимит: 10 запросов за 15 минут |
-| Заголовки | `Content-Type: application/json` |
-| Параметры | нет |
-| Успех | `201 Created` |
+| Доступ     | Все (гость). Лимит: 10 запросов за 15 минут                                          |
+| Заголовки  | `Content-Type: application/json`                                                     |
+| Параметры  | нет                                                                                  |
+| Успех      | `201 Created`                                                                        |
 
 Поля тела: `email` (корректный email, приводится к нижнему регистру), `name` (2–50 символов), `password` (8–72 символа).
 
@@ -512,21 +517,21 @@ Response Body:
 
 Ошибки:
 
-| Код | Когда | Пример `message` |
-| --- | --- | --- |
-| 400 | Неверные данные | `Validation failed` (в `details` поля `email`, `name`, `password`) |
-| 409 | Email уже зарегистрирован | `Resource already exists` |
-| 429 | Превышен лимит запросов | `Too many requests, please try again later` |
+| Код | Когда                     | Пример `message`                                                   |
+| --- | ------------------------- | ------------------------------------------------------------------ |
+| 400 | Неверные данные           | `Validation failed` (в `details` поля `email`, `name`, `password`) |
+| 409 | Email уже зарегистрирован | `Resource already exists`                                          |
+| 429 | Превышен лимит запросов   | `Too many requests, please try again later`                        |
 
 #### POST /api/auth/login
 
-| | |
-| --- | --- |
-| Назначение | Вход и получение JWT (HS256) |
-| Доступ | Все (гость). Лимит: 10 запросов за 15 минут |
-| Заголовки | `Content-Type: application/json` |
-| Параметры | нет |
-| Успех | `200 OK` |
+|            |                                             |
+| ---------- | ------------------------------------------- |
+| Назначение | Вход и получение JWT (HS256)                |
+| Доступ     | Все (гость). Лимит: 10 запросов за 15 минут |
+| Заголовки  | `Content-Type: application/json`            |
+| Параметры  | нет                                         |
+| Успех      | `200 OK`                                    |
 
 Request Body:
 
@@ -555,21 +560,21 @@ Response Body:
 
 Ошибки:
 
-| Код | Когда | Пример `message` |
-| --- | --- | --- |
-| 400 | Неверный формат данных | `Validation failed` |
-| 401 | Неверный email или пароль (ответ одинаковый в обоих случаях) | `Invalid email or password` |
-| 429 | Превышен лимит запросов | `Too many requests, please try again later` |
+| Код | Когда                                                        | Пример `message`                            |
+| --- | ------------------------------------------------------------ | ------------------------------------------- |
+| 400 | Неверный формат данных                                       | `Validation failed`                         |
+| 401 | Неверный email или пароль (ответ одинаковый в обоих случаях) | `Invalid email or password`                 |
+| 429 | Превышен лимит запросов                                      | `Too many requests, please try again later` |
 
 #### GET /api/auth/me
 
-| | |
-| --- | --- |
-| Назначение | Профиль текущего пользователя |
-| Доступ | USER, ADMIN |
-| Заголовки | `Authorization: Bearer <accessToken>` |
-| Параметры | нет |
-| Успех | `200 OK` |
+|            |                                       |
+| ---------- | ------------------------------------- |
+| Назначение | Профиль текущего пользователя         |
+| Доступ     | USER, ADMIN                           |
+| Заголовки  | `Authorization: Bearer <accessToken>` |
+| Параметры  | нет                                   |
+| Успех      | `200 OK`                              |
 
 Response Body:
 
@@ -587,22 +592,22 @@ Response Body:
 
 Ошибки:
 
-| Код | Когда | Пример `message` |
-| --- | --- | --- |
-| 401 | Нет токена | `Authentication required` |
+| Код | Когда                        | Пример `message`           |
+| --- | ---------------------------- | -------------------------- |
+| 401 | Нет токена                   | `Authentication required`  |
 | 401 | Токен неверный или просрочен | `Invalid or expired token` |
 
 ### Типы номеров
 
 #### GET /api/room-types
 
-| | |
-| --- | --- |
+|            |                           |
+| ---------- | ------------------------- |
 | Назначение | Список всех типов номеров |
-| Доступ | Все (гость) |
-| Заголовки | нет |
-| Параметры | нет |
-| Успех | `200 OK` |
+| Доступ     | Все (гость)               |
+| Заголовки  | нет                       |
+| Параметры  | нет                       |
+| Успех      | `200 OK`                  |
 
 Response Body:
 
@@ -618,38 +623,42 @@ Response Body:
 
 #### GET /api/room-types/:id
 
-| | |
-| --- | --- |
-| Назначение | Тип номера по `id` |
-| Доступ | Все (гость) |
-| Заголовки | нет |
+|                |                            |
+| -------------- | -------------------------- |
+| Назначение     | Тип номера по `id`         |
+| Доступ         | Все (гость)                |
+| Заголовки      | нет                        |
 | Параметры пути | `id` — положительное целое |
-| Успех | `200 OK` |
+| Успех          | `200 OK`                   |
 
 Response Body:
 
 ```json
 {
-  "data": { "id": 1, "name": "Standard", "description": "Comfortable room with all essential amenities" }
+  "data": {
+    "id": 1,
+    "name": "Standard",
+    "description": "Comfortable room with all essential amenities"
+  }
 }
 ```
 
 Ошибки:
 
-| Код | Когда | Пример `message` |
-| --- | --- | --- |
-| 400 | `id` не число | `Validation failed` |
+| Код | Когда         | Пример `message`                  |
+| --- | ------------- | --------------------------------- |
+| 400 | `id` не число | `Validation failed`               |
 | 404 | Тип не найден | `Room type with id 999 not found` |
 
 #### POST /api/room-types
 
-| | |
-| --- | --- |
-| Назначение | Создание типа номера |
-| Доступ | ADMIN |
-| Заголовки | `Authorization: Bearer <accessToken>`, `Content-Type: application/json` |
-| Параметры | нет |
-| Успех | `201 Created` |
+|            |                                                                         |
+| ---------- | ----------------------------------------------------------------------- |
+| Назначение | Создание типа номера                                                    |
+| Доступ     | ADMIN                                                                   |
+| Заголовки  | `Authorization: Bearer <accessToken>`, `Content-Type: application/json` |
+| Параметры  | нет                                                                     |
+| Успех      | `201 Created`                                                           |
 
 Поля тела: `name` (2–50 символов, уникально), `description` (необязательно, 1–500 символов или `null`).
 
@@ -669,22 +678,22 @@ Response Body:
 
 Ошибки:
 
-| Код | Когда | Пример `message` |
-| --- | --- | --- |
-| 400 | Неверные данные | `Validation failed` |
-| 401 | Нет токена | `Authentication required` |
-| 403 | Не администратор | `Access denied` |
+| Код | Когда                   | Пример `message`          |
+| --- | ----------------------- | ------------------------- |
+| 400 | Неверные данные         | `Validation failed`       |
+| 401 | Нет токена              | `Authentication required` |
+| 403 | Не администратор        | `Access denied`           |
 | 409 | Название уже существует | `Resource already exists` |
 
 #### PATCH /api/room-types/:id
 
-| | |
-| --- | --- |
-| Назначение | Изменение типа номера (достаточно одного поля) |
-| Доступ | ADMIN |
-| Заголовки | `Authorization: Bearer <accessToken>`, `Content-Type: application/json` |
-| Параметры пути | `id` |
-| Успех | `200 OK` |
+|                |                                                                         |
+| -------------- | ----------------------------------------------------------------------- |
+| Назначение     | Изменение типа номера (достаточно одного поля)                          |
+| Доступ         | ADMIN                                                                   |
+| Заголовки      | `Authorization: Bearer <accessToken>`, `Content-Type: application/json` |
+| Параметры пути | `id`                                                                    |
+| Успех          | `200 OK`                                                                |
 
 Request Body:
 
@@ -702,22 +711,22 @@ Response Body:
 
 Ошибки:
 
-| Код | Когда | Пример `message` |
-| --- | --- | --- |
-| 400 | Пустое тело или неверные данные | `Validation failed` (`At least one field must be provided`) |
-| 401, 403 | Нет токена, не администратор | см. общие примеры |
-| 404 | Тип не найден | `Resource not found` |
-| 409 | Название уже существует | `Resource already exists` |
+| Код      | Когда                           | Пример `message`                                            |
+| -------- | ------------------------------- | ----------------------------------------------------------- |
+| 400      | Пустое тело или неверные данные | `Validation failed` (`At least one field must be provided`) |
+| 401, 403 | Нет токена, не администратор    | см. общие примеры                                           |
+| 404      | Тип не найден                   | `Resource not found`                                        |
+| 409      | Название уже существует         | `Resource already exists`                                   |
 
 #### DELETE /api/room-types/:id
 
-| | |
-| --- | --- |
-| Назначение | Удаление типа номера, на который нет ссылок |
-| Доступ | ADMIN |
-| Заголовки | `Authorization: Bearer <accessToken>` |
-| Параметры пути | `id` |
-| Успех | `200 OK` |
+|                |                                             |
+| -------------- | ------------------------------------------- |
+| Назначение     | Удаление типа номера, на который нет ссылок |
+| Доступ         | ADMIN                                       |
+| Заголовки      | `Authorization: Bearer <accessToken>`       |
+| Параметры пути | `id`                                        |
+| Успех          | `200 OK`                                    |
 
 Response Body:
 
@@ -727,11 +736,11 @@ Response Body:
 
 Ошибки:
 
-| Код | Когда | Пример `message` |
-| --- | --- | --- |
-| 401, 403 | Нет токена, не администратор | см. общие примеры |
-| 404 | Тип не найден | `Resource not found` |
-| 409 | Тип используется номерами | `Cannot delete room type: it is used by 4 room(s)` |
+| Код      | Когда                        | Пример `message`                                   |
+| -------- | ---------------------------- | -------------------------------------------------- |
+| 401, 403 | Нет токена, не администратор | см. общие примеры                                  |
+| 404      | Тип не найден                | `Resource not found`                               |
+| 409      | Тип используется номерами    | `Cannot delete room type: it is used by 4 room(s)` |
 
 ### Номера
 
@@ -756,22 +765,22 @@ Response Body:
 
 #### GET /api/rooms
 
-| | |
-| --- | --- |
+|            |                                                                          |
+| ---------- | ------------------------------------------------------------------------ |
 | Назначение | Список номеров с фильтрами и пагинацией, в каждом номере есть `roomType` |
-| Доступ | Все (гость) |
-| Заголовки | нет |
-| Успех | `200 OK` |
+| Доступ     | Все (гость)                                                              |
+| Заголовки  | нет                                                                      |
+| Успех      | `200 OK`                                                                 |
 
 Параметры query (все необязательные):
 
-| Параметр | Описание |
-| --- | --- |
-| `page`, `limit` | Пагинация (по умолчанию 1 и 10, `limit` не более 50) |
-| `roomTypeId` | Только номера этого типа |
-| `capacity` | Номера, вмещающие не меньше указанного числа гостей |
-| `minPrice`, `maxPrice` | Диапазон цены за ночь (`minPrice` не больше `maxPrice`) |
-| `checkIn`, `checkOut` | Только номера без пересекающихся броней со статусом `PENDING` или `CONFIRMED`. Указываются вместе, `checkOut` позже `checkIn` |
+| Параметр               | Описание                                                                                                                      |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `page`, `limit`        | Пагинация (по умолчанию 1 и 10, `limit` не более 50)                                                                          |
+| `roomTypeId`           | Только номера этого типа                                                                                                      |
+| `capacity`             | Номера, вмещающие не меньше указанного числа гостей                                                                           |
+| `minPrice`, `maxPrice` | Диапазон цены за ночь (`minPrice` не больше `maxPrice`)                                                                       |
+| `checkIn`, `checkOut`  | Только номера без пересекающихся броней со статусом `PENDING` или `CONFIRMED`. Указываются вместе, `checkOut` позже `checkIn` |
 
 Пример запроса: `GET /api/rooms?roomTypeId=2&minPrice=28000&checkIn=2027-05-10&checkOut=2027-05-13&page=1&limit=10`
 
@@ -788,7 +797,11 @@ Response Body (одна запись для краткости):
       "pricePerNight": "28000",
       "isActive": true,
       "roomTypeId": 2,
-      "roomType": { "id": 2, "name": "Deluxe", "description": "Spacious room with a city view and a work area" }
+      "roomType": {
+        "id": 2,
+        "name": "Deluxe",
+        "description": "Spacious room with a city view and a work area"
+      }
     }
   ],
   "meta": { "page": 1, "limit": 10, "total": 4, "totalPages": 1 }
@@ -797,19 +810,19 @@ Response Body (одна запись для краткости):
 
 Ошибки:
 
-| Код | Когда | Пример |
-| --- | --- | --- |
+| Код | Когда            | Пример                                                                                  |
+| --- | ---------------- | --------------------------------------------------------------------------------------- |
 | 400 | Неверные фильтры | `checkIn and checkOut must be provided together`, `Must be an integer between 1 and 50` |
 
 #### GET /api/rooms/:id
 
-| | |
-| --- | --- |
-| Назначение | Номер по `id` с типом номера |
-| Доступ | Все (гость) |
-| Заголовки | нет |
-| Параметры пути | `id` |
-| Успех | `200 OK` |
+|                |                              |
+| -------------- | ---------------------------- |
+| Назначение     | Номер по `id` с типом номера |
+| Доступ         | Все (гость)                  |
+| Заголовки      | нет                          |
+| Параметры пути | `id`                         |
+| Успех          | `200 OK`                     |
 
 Response Body: `{ "data": { ...объект номера... } }`
 
@@ -823,27 +836,31 @@ Response Body: `{ "data": { ...объект номера... } }`
     "pricePerNight": "16000",
     "isActive": true,
     "roomTypeId": 1,
-    "roomType": { "id": 1, "name": "Standard", "description": "Comfortable room with all essential amenities" }
+    "roomType": {
+      "id": 1,
+      "name": "Standard",
+      "description": "Comfortable room with all essential amenities"
+    }
   }
 }
 ```
 
 Ошибки:
 
-| Код | Когда | Пример `message` |
-| --- | --- | --- |
-| 400 | `id` не число | `Validation failed` |
+| Код | Когда           | Пример `message`              |
+| --- | --------------- | ----------------------------- |
+| 400 | `id` не число   | `Validation failed`           |
 | 404 | Номер не найден | `Room with id 9999 not found` |
 
 #### POST /api/rooms
 
-| | |
-| --- | --- |
-| Назначение | Создание номера |
-| Доступ | ADMIN |
-| Заголовки | `Authorization: Bearer <accessToken>`, `Content-Type: application/json` |
-| Параметры | нет |
-| Успех | `201 Created` |
+|            |                                                                         |
+| ---------- | ----------------------------------------------------------------------- |
+| Назначение | Создание номера                                                         |
+| Доступ     | ADMIN                                                                   |
+| Заголовки  | `Authorization: Bearer <accessToken>`, `Content-Type: application/json` |
+| Параметры  | нет                                                                     |
+| Успех      | `201 Created`                                                           |
 
 Поля тела: `number` (строка 1–10 символов, уникально), `floor` (целое 0–100), `capacity` (целое 1–10), `pricePerNight` (положительное число, до двух знаков после запятой), `isActive` (необязательно, по умолчанию `true`), `roomTypeId` (существующий тип).
 
@@ -871,28 +888,32 @@ Response Body:
     "pricePerNight": "15500.5",
     "isActive": true,
     "roomTypeId": 1,
-    "roomType": { "id": 1, "name": "Standard", "description": "Comfortable room with all essential amenities" }
+    "roomType": {
+      "id": 1,
+      "name": "Standard",
+      "description": "Comfortable room with all essential amenities"
+    }
   }
 }
 ```
 
 Ошибки:
 
-| Код | Когда | Пример `message` |
-| --- | --- | --- |
-| 400 | Отрицательная цена, строка вместо числа, несуществующий `roomTypeId` | `Validation failed` (`Room type does not exist`) |
-| 401, 403 | Нет токена, не администратор | см. общие примеры |
-| 409 | Номер с таким `number` уже есть | `Resource already exists` |
+| Код      | Когда                                                                | Пример `message`                                 |
+| -------- | -------------------------------------------------------------------- | ------------------------------------------------ |
+| 400      | Отрицательная цена, строка вместо числа, несуществующий `roomTypeId` | `Validation failed` (`Room type does not exist`) |
+| 401, 403 | Нет токена, не администратор                                         | см. общие примеры                                |
+| 409      | Номер с таким `number` уже есть                                      | `Resource already exists`                        |
 
 #### PATCH /api/rooms/:id
 
-| | |
-| --- | --- |
-| Назначение | Изменение номера (достаточно одного поля). Номер можно выключить: `isActive: false` |
-| Доступ | ADMIN |
-| Заголовки | `Authorization: Bearer <accessToken>`, `Content-Type: application/json` |
-| Параметры пути | `id` |
-| Успех | `200 OK` |
+|                |                                                                                     |
+| -------------- | ----------------------------------------------------------------------------------- |
+| Назначение     | Изменение номера (достаточно одного поля). Номер можно выключить: `isActive: false` |
+| Доступ         | ADMIN                                                                               |
+| Заголовки      | `Authorization: Bearer <accessToken>`, `Content-Type: application/json`             |
+| Параметры пути | `id`                                                                                |
+| Успех          | `200 OK`                                                                            |
 
 Request Body:
 
@@ -904,22 +925,22 @@ Response Body: `{ "data": { ...обновлённый номер с roomType... 
 
 Ошибки:
 
-| Код | Когда | Пример `message` |
-| --- | --- | --- |
-| 400 | Пустое тело или неверные данные | `Validation failed` |
-| 401, 403 | Нет токена, не администратор | см. общие примеры |
-| 404 | Номер не найден | `Resource not found` |
-| 409 | Новый `number` уже занят | `Resource already exists` |
+| Код      | Когда                           | Пример `message`          |
+| -------- | ------------------------------- | ------------------------- |
+| 400      | Пустое тело или неверные данные | `Validation failed`       |
+| 401, 403 | Нет токена, не администратор    | см. общие примеры         |
+| 404      | Номер не найден                 | `Resource not found`      |
+| 409      | Новый `number` уже занят        | `Resource already exists` |
 
 #### DELETE /api/rooms/:id
 
-| | |
-| --- | --- |
-| Назначение | Удаление номера без броней |
-| Доступ | ADMIN |
-| Заголовки | `Authorization: Bearer <accessToken>` |
-| Параметры пути | `id` |
-| Успех | `200 OK` |
+|                |                                       |
+| -------------- | ------------------------------------- |
+| Назначение     | Удаление номера без броней            |
+| Доступ         | ADMIN                                 |
+| Заголовки      | `Authorization: Bearer <accessToken>` |
+| Параметры пути | `id`                                  |
+| Успех          | `200 OK`                              |
 
 Response Body:
 
@@ -929,11 +950,11 @@ Response Body:
 
 Ошибки:
 
-| Код | Когда | Пример `message` |
-| --- | --- | --- |
-| 401, 403 | Нет токена, не администратор | см. общие примеры |
-| 404 | Номер не найден | `Resource not found` |
-| 409 | У номера есть брони | `Cannot delete room: it has 1 booking(s). Set isActive to false instead` |
+| Код      | Когда                        | Пример `message`                                                         |
+| -------- | ---------------------------- | ------------------------------------------------------------------------ |
+| 401, 403 | Нет токена, не администратор | см. общие примеры                                                        |
+| 404      | Номер не найден              | `Resource not found`                                                     |
+| 409      | У номера есть брони          | `Cannot delete room: it has 1 booking(s). Set isActive to false instead` |
 
 ### Бронирования
 
@@ -958,7 +979,11 @@ Response Body:
     "pricePerNight": "16000",
     "isActive": true,
     "roomTypeId": 1,
-    "roomType": { "id": 1, "name": "Standard", "description": "Comfortable room with all essential amenities" }
+    "roomType": {
+      "id": 1,
+      "name": "Standard",
+      "description": "Comfortable room with all essential amenities"
+    }
   },
   "user": { "id": 2, "name": "Anna", "email": "anna@example.com" }
 }
@@ -966,20 +991,20 @@ Response Body:
 
 #### GET /api/bookings
 
-| | |
-| --- | --- |
+|            |                                                        |
+| ---------- | ------------------------------------------------------ |
 | Назначение | Список броней. USER видит только свои, ADMIN видит все |
-| Доступ | USER, ADMIN |
-| Заголовки | `Authorization: Bearer <accessToken>` |
-| Успех | `200 OK` |
+| Доступ     | USER, ADMIN                                            |
+| Заголовки  | `Authorization: Bearer <accessToken>`                  |
+| Успех      | `200 OK`                                               |
 
 Параметры query (все необязательные):
 
-| Параметр | Описание |
-| --- | --- |
-| `page`, `limit` | Пагинация (по умолчанию 1 и 10, `limit` не более 50) |
-| `status` | `PENDING`, `CONFIRMED`, `CANCELLED` или `COMPLETED` |
-| `roomId` | Только брони этого номера |
+| Параметр             | Описание                                             |
+| -------------------- | ---------------------------------------------------- |
+| `page`, `limit`      | Пагинация (по умолчанию 1 и 10, `limit` не более 50) |
+| `status`             | `PENDING`, `CONFIRMED`, `CANCELLED` или `COMPLETED`  |
+| `roomId`             | Только брони этого номера                            |
 | `dateFrom`, `dateTo` | Брони с датой заезда в этом диапазоне (`YYYY-MM-DD`) |
 
 Пример запроса: `GET /api/bookings?status=CONFIRMED&dateFrom=2026-12-01&dateTo=2026-12-31`
@@ -988,47 +1013,55 @@ Response Body (одна запись для краткости): `{ "data": [ ..
 
 ```json
 {
-  "data": [ { "id": 6, "userId": 2, "roomId": 3, "status": "PENDING", "...": "поля как в объекте брони выше" } ],
+  "data": [
+    {
+      "id": 6,
+      "userId": 2,
+      "roomId": 3,
+      "status": "PENDING",
+      "...": "поля как в объекте брони выше"
+    }
+  ],
   "meta": { "page": 1, "limit": 10, "total": 1, "totalPages": 1 }
 }
 ```
 
 Ошибки:
 
-| Код | Когда | Пример `message` |
-| --- | --- | --- |
+| Код | Когда            | Пример `message`                         |
+| --- | ---------------- | ---------------------------------------- |
 | 400 | Неверные фильтры | `dateFrom must not be later than dateTo` |
-| 401 | Нет токена | `Authentication required` |
+| 401 | Нет токена       | `Authentication required`                |
 
 #### GET /api/bookings/:id
 
-| | |
-| --- | --- |
-| Назначение | Бронь по `id`. Доступна владельцу и администратору |
-| Доступ | USER (своя бронь), ADMIN |
-| Заголовки | `Authorization: Bearer <accessToken>` |
-| Параметры пути | `id` |
-| Успех | `200 OK` |
+|                |                                                    |
+| -------------- | -------------------------------------------------- |
+| Назначение     | Бронь по `id`. Доступна владельцу и администратору |
+| Доступ         | USER (своя бронь), ADMIN                           |
+| Заголовки      | `Authorization: Bearer <accessToken>`              |
+| Параметры пути | `id`                                               |
+| Успех          | `200 OK`                                           |
 
 Response Body: `{ "data": { ...объект брони... } }`
 
 Ошибки:
 
-| Код | Когда | Пример `message` |
-| --- | --- | --- |
-| 401 | Нет токена | `Authentication required` |
-| 403 | Чужая бронь | `Access denied` |
+| Код | Когда            | Пример `message`                 |
+| --- | ---------------- | -------------------------------- |
+| 401 | Нет токена       | `Authentication required`        |
+| 403 | Чужая бронь      | `Access denied`                  |
 | 404 | Бронь не найдена | `Booking with id 9999 not found` |
 
 #### POST /api/bookings
 
-| | |
-| --- | --- |
+|            |                                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------------ |
 | Назначение | Создание брони. Владелец определяется по токену (`userId` из тела не принимается), цена считается на сервере |
-| Доступ | USER, ADMIN |
-| Заголовки | `Authorization: Bearer <accessToken>`, `Content-Type: application/json` |
-| Параметры | нет |
-| Успех | `201 Created`, статус брони `PENDING` |
+| Доступ     | USER, ADMIN                                                                                                  |
+| Заголовки  | `Authorization: Bearer <accessToken>`, `Content-Type: application/json`                                      |
+| Параметры  | нет                                                                                                          |
+| Успех      | `201 Created`, статус брони `PENDING`                                                                        |
 
 Поля тела: `roomId`, `checkIn` и `checkOut` (`YYYY-MM-DD`), `guestsCount` (1–10).
 
@@ -1049,24 +1082,24 @@ Response Body: `{ "data": { ...объект брони... } }` (пример о�
 
 Ошибки:
 
-| Код | Когда | Пример `message` / `details` |
-| --- | --- | --- |
+| Код | Когда                                                         | Пример `message` / `details`                                        |
+| --- | ------------------------------------------------------------- | ------------------------------------------------------------------- |
 | 400 | Даты в прошлом, `checkOut` не позже `checkIn`, более 30 ночей | `checkIn must not be in the past`, `Stay must not exceed 30 nights` |
-| 400 | Гостей больше вместимости | `Room 103 fits at most 2 guests` |
-| 400 | Номер не существует | `Room does not exist` |
-| 401 | Нет токена | `Authentication required` |
-| 409 | Пересечение дат | `Room is already booked for the selected dates` |
-| 409 | Номер выключен | `Room is not available for booking` |
+| 400 | Гостей больше вместимости                                     | `Room 103 fits at most 2 guests`                                    |
+| 400 | Номер не существует                                           | `Room does not exist`                                               |
+| 401 | Нет токена                                                    | `Authentication required`                                           |
+| 409 | Пересечение дат                                               | `Room is already booked for the selected dates`                     |
+| 409 | Номер выключен                                                | `Room is not available for booking`                                 |
 
 #### PATCH /api/bookings/:id
 
-| | |
-| --- | --- |
-| Назначение | Изменение брони |
-| Доступ | USER (своя бронь), ADMIN |
-| Заголовки | `Authorization: Bearer <accessToken>`, `Content-Type: application/json` |
-| Параметры пути | `id` |
-| Успех | `200 OK` |
+|                |                                                                         |
+| -------------- | ----------------------------------------------------------------------- |
+| Назначение     | Изменение брони                                                         |
+| Доступ         | USER (своя бронь), ADMIN                                                |
+| Заголовки      | `Authorization: Bearer <accessToken>`, `Content-Type: application/json` |
+| Параметры пути | `id`                                                                    |
+| Успех          | `200 OK`                                                                |
 
 Поля тела (достаточно одного): `checkIn`, `checkOut`, `guestsCount`, `status`.
 
@@ -1087,23 +1120,23 @@ Response Body: `{ "data": { ...обновлённый объект брони, "
 
 Ошибки:
 
-| Код | Когда | Пример `message` |
-| --- | --- | --- |
-| 400 | Пустое тело, неверные данные, нарушены правила дат | `Validation failed` |
-| 401 | Нет токена | `Authentication required` |
+| Код | Когда                                                                                                                  | Пример `message`                                             |
+| --- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| 400 | Пустое тело, неверные данные, нарушены правила дат                                                                     | `Validation failed`                                          |
+| 401 | Нет токена                                                                                                             | `Authentication required`                                    |
 | 403 | Чужая бронь; USER пытается поставить статус кроме `CANCELLED`; USER меняет бронь в статусе `CANCELLED` или `COMPLETED` | `Access denied`, `Only an administrator can set this status` |
-| 404 | Бронь не найдена | `Booking with id 9999 not found` |
-| 409 | Новые даты пересекаются с другой бронью | `Room is already booked for the selected dates` |
+| 404 | Бронь не найдена                                                                                                       | `Booking with id 9999 not found`                             |
+| 409 | Новые даты пересекаются с другой бронью                                                                                | `Room is already booked for the selected dates`              |
 
 #### DELETE /api/bookings/:id
 
-| | |
-| --- | --- |
-| Назначение | Удаление брони |
-| Доступ | USER (своя бронь), ADMIN |
-| Заголовки | `Authorization: Bearer <accessToken>` |
-| Параметры пути | `id` |
-| Успех | `200 OK` |
+|                |                                       |
+| -------------- | ------------------------------------- |
+| Назначение     | Удаление брони                        |
+| Доступ         | USER (своя бронь), ADMIN              |
+| Заголовки      | `Authorization: Bearer <accessToken>` |
+| Параметры пути | `id`                                  |
+| Успех          | `200 OK`                              |
 
 Response Body:
 
@@ -1113,10 +1146,10 @@ Response Body:
 
 Ошибки:
 
-| Код | Когда | Пример `message` |
-| --- | --- | --- |
-| 401 | Нет токена | `Authentication required` |
-| 403 | Чужая бронь | `Access denied` |
+| Код | Когда            | Пример `message`                 |
+| --- | ---------------- | -------------------------------- |
+| 401 | Нет токена       | `Authentication required`        |
+| 403 | Чужая бронь      | `Access denied`                  |
 | 404 | Бронь не найдена | `Booking with id 9999 not found` |
 
 ### Пользователи
@@ -1125,21 +1158,33 @@ Response Body:
 
 #### GET /api/users
 
-| | |
-| --- | --- |
-| Назначение | Список пользователей с пагинацией |
-| Доступ | ADMIN |
-| Заголовки | `Authorization: Bearer <accessToken>` |
+|                 |                                                            |
+| --------------- | ---------------------------------------------------------- |
+| Назначение      | Список пользователей с пагинацией                          |
+| Доступ          | ADMIN                                                      |
+| Заголовки       | `Authorization: Bearer <accessToken>`                      |
 | Параметры query | `page`, `limit` (по умолчанию 1 и 10, `limit` не более 50) |
-| Успех | `200 OK` |
+| Успех           | `200 OK`                                                   |
 
 Response Body:
 
 ```json
 {
   "data": [
-    { "id": 1, "email": "admin@example.com", "name": "Administrator", "role": "ADMIN", "createdAt": "2026-12-01T09:00:00.000Z" },
-    { "id": 2, "email": "anna@example.com", "name": "Anna", "role": "USER", "createdAt": "2026-12-01T09:00:00.000Z" }
+    {
+      "id": 1,
+      "email": "admin@example.com",
+      "name": "Administrator",
+      "role": "ADMIN",
+      "createdAt": "2026-12-01T09:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "email": "anna@example.com",
+      "name": "Anna",
+      "role": "USER",
+      "createdAt": "2026-12-01T09:00:00.000Z"
+    }
   ],
   "meta": { "page": 1, "limit": 10, "total": 2, "totalPages": 1 }
 }
@@ -1147,21 +1192,21 @@ Response Body:
 
 Ошибки:
 
-| Код | Когда | Пример `message` |
-| --- | --- | --- |
-| 400 | Неверные параметры пагинации | `Validation failed` |
-| 401 | Нет токена | `Authentication required` |
-| 403 | Не администратор | `Access denied` |
+| Код | Когда                        | Пример `message`          |
+| --- | ---------------------------- | ------------------------- |
+| 400 | Неверные параметры пагинации | `Validation failed`       |
+| 401 | Нет токена                   | `Authentication required` |
+| 403 | Не администратор             | `Access denied`           |
 
 #### PATCH /api/users/:id/role
 
-| | |
-| --- | --- |
-| Назначение | Смена роли пользователя |
-| Доступ | ADMIN |
-| Заголовки | `Authorization: Bearer <accessToken>`, `Content-Type: application/json` |
-| Параметры пути | `id` — пользователь, чья роль меняется |
-| Успех | `200 OK` |
+|                |                                                                         |
+| -------------- | ----------------------------------------------------------------------- |
+| Назначение     | Смена роли пользователя                                                 |
+| Доступ         | ADMIN                                                                   |
+| Заголовки      | `Authorization: Bearer <accessToken>`, `Content-Type: application/json` |
+| Параметры пути | `id` — пользователь, чья роль меняется                                  |
+| Успех          | `200 OK`                                                                |
 
 Поле тела: `role` — `USER` или `ADMIN`. Администратор не может понизить самого себя, если он последний администратор. Новая роль действует сразу, в том числе для уже выданных токенов.
 
@@ -1187,12 +1232,12 @@ Response Body:
 
 Ошибки:
 
-| Код | Когда | Пример `message` |
-| --- | --- | --- |
-| 400 | Недопустимая роль или пустое тело | `Validation failed` |
-| 401, 403 | Нет токена, не администратор | см. общие примеры |
-| 404 | Пользователь не найден | `User with id 9999 not found` |
-| 409 | Попытка понизить последнего администратора | `Cannot demote the last administrator` |
+| Код      | Когда                                      | Пример `message`                       |
+| -------- | ------------------------------------------ | -------------------------------------- |
+| 400      | Недопустимая роль или пустое тело          | `Validation failed`                    |
+| 401, 403 | Нет токена, не администратор               | см. общие примеры                      |
+| 404      | Пользователь не найден                     | `User with id 9999 not found`          |
+| 409      | Попытка понизить последнего администратора | `Cannot demote the last administrator` |
 
 ## Безопасность
 
