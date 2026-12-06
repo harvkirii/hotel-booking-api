@@ -1,0 +1,690 @@
+# Hotel Booking API: готовые запросы для VS Code (расширение REST Client)
+#
+# Как пользоваться:
+# 1. Установите расширение REST Client (автор Huachao Mao).
+# 2. Запустите сервер: npm run dev
+# 3. Впишите пароль администратора в @adminPassword (из своего .env).
+# 4. Нажимайте "Send Request" над запросами по порядку сверху вниз:
+#    токены и id подставляются автоматически из ответов предыдущих запросов.
+# 5. Лимит: 10 запросов на регистрацию и вход за 15 минут.
+#    При ответе 429 подождите или перезапустите сервер.
+
+@baseUrl = http://localhost:3000/api
+
+@adminEmail = admin@example.com
+@adminPassword = CHANGE_ME
+
+@userEmail = anna@example.com
+@userPassword = User12345
+
+@borisEmail = boris@example.com
+@borisPassword = User12345
+
+### =====================================================
+### 0. СЛУЖЕБНЫЕ
+### =====================================================
+
+### Проверка работы сервера: 200
+GET {{baseUrl}}/health
+
+### Несуществующий маршрут: 404
+GET {{baseUrl}}/unknown
+
+### =====================================================
+### 1. АУТЕНТИФИКАЦИЯ
+### =====================================================
+
+### Вход администратора: 200 (токен сохраняется в @adminToken)
+# @name adminLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+###
+@adminToken = {{adminLogin.response.body.$.accessToken}}
+@adminId = {{adminLogin.response.body.$.user.id}}
+
+### Вход обычного пользователя (anna): 200
+# @name userLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{userEmail}}",
+  "password": "{{userPassword}}"
+}
+
+###
+@userToken = {{userLogin.response.body.$.accessToken}}
+@userId = {{userLogin.response.body.$.user.id}}
+
+### Вход второго пользователя (boris): 200
+# @name borisLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{borisEmail}}",
+  "password": "{{borisPassword}}"
+}
+
+###
+@borisToken = {{borisLogin.response.body.$.accessToken}}
+
+### Вход с неверным паролем: 401 "Invalid email or password"
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{userEmail}}",
+  "password": "WrongPass999"
+}
+
+### Вход с несуществующим email: 401, то же самое сообщение
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "nobody@example.com",
+  "password": "Password123"
+}
+
+### Регистрация; поле role игнорируется, будет USER: 201
+# При повторной отправке будет 409 (email уже занят)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "Student@Example.com",
+  "name": "Student",
+  "password": "Password123",
+  "role": "ADMIN"
+}
+
+### Регистрация, дубликат email: 409
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "student@example.com",
+  "name": "Student",
+  "password": "Password123"
+}
+
+### Регистрация с неверными данными: 400, в details три поля
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "bad",
+  "name": "A",
+  "password": "123"
+}
+
+### Профиль без токена: 401
+GET {{baseUrl}}/auth/me
+
+### Профиль с неверным токеном: 401
+GET {{baseUrl}}/auth/me
+Authorization: Bearer abc.def.ghi
+
+### Профиль с токеном пользователя: 200
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{userToken}}
+
+### =====================================================
+### 2. ТИПЫ НОМЕРОВ
+### =====================================================
+
+### Список типов (публичный): 200
+GET {{baseUrl}}/room-types
+
+### Тип по id: 200
+GET {{baseUrl}}/room-types/1
+
+### Несуществующий тип: 404
+GET {{baseUrl}}/room-types/9999
+
+### Некорректный id: 400
+GET {{baseUrl}}/room-types/abc
+
+### Создание типа гостем: 401
+POST {{baseUrl}}/room-types
+Content-Type: application/json
+
+{
+  "name": "Family"
+}
+
+### Создание типа обычным пользователем: 403
+POST {{baseUrl}}/room-types
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "name": "Family"
+}
+
+### Создание типа администратором: 201
+# @name createType
+POST {{baseUrl}}/room-types
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Family",
+  "description": "Room for families with children"
+}
+
+###
+@newTypeId = {{createType.response.body.$.data.id}}
+
+### Создание типа с тем же названием: 409
+POST {{baseUrl}}/room-types
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Family"
+}
+
+### Изменение типа: 200
+PATCH {{baseUrl}}/room-types/{{newTypeId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "description": "Spacious room for a family of four"
+}
+
+### Пустой PATCH: 400
+PATCH {{baseUrl}}/room-types/{{newTypeId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{}
+
+### Удаление типа, который используется номерами: 409
+DELETE {{baseUrl}}/room-types/1
+Authorization: Bearer {{adminToken}}
+
+### Удаление нового типа (уборка): 200
+DELETE {{baseUrl}}/room-types/{{newTypeId}}
+Authorization: Bearer {{adminToken}}
+
+### =====================================================
+### 3. НОМЕРА
+### =====================================================
+
+### Список номеров (публичный), у каждого есть roomType: 200
+# @name roomsList
+GET {{baseUrl}}/rooms
+
+###
+# Номера отсортированы по номеру: [0] = 101, [2] = 103
+@room101Id = {{roomsList.response.body.$.data[0].id}}
+@room103Id = {{roomsList.response.body.$.data[2].id}}
+
+### Фильтр по типу: 200
+GET {{baseUrl}}/rooms?roomTypeId=3
+
+### Фильтр по цене: 200
+GET {{baseUrl}}/rooms?minPrice=28000&maxPrice=32000
+
+### Фильтр по вместимости (не меньше 4 гостей): 200
+GET {{baseUrl}}/rooms?capacity=4
+
+### Пагинация: 200
+GET {{baseUrl}}/rooms?page=2&limit=4
+
+### Только свободные на даты (без пересечений с PENDING/CONFIRMED): 200
+GET {{baseUrl}}/rooms?checkIn=2026-12-11&checkOut=2026-12-13
+
+### Только checkIn без checkOut: 400
+GET {{baseUrl}}/rooms?checkIn=2026-12-11
+
+### Слишком большой limit: 400
+GET {{baseUrl}}/rooms?limit=100
+
+### Номер по id с roomType: 200
+GET {{baseUrl}}/rooms/{{room103Id}}
+
+### Несуществующий номер: 404
+GET {{baseUrl}}/rooms/9999
+
+### Создание номера гостем: 401
+POST {{baseUrl}}/rooms
+Content-Type: application/json
+
+{
+  "number": "105",
+  "floor": 1,
+  "capacity": 2,
+  "pricePerNight": 15500.5,
+  "roomTypeId": 1
+}
+
+### Создание номера обычным пользователем: 403
+POST {{baseUrl}}/rooms
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "number": "105",
+  "floor": 1,
+  "capacity": 2,
+  "pricePerNight": 15500.5,
+  "roomTypeId": 1
+}
+
+### Создание номера администратором: 201
+# @name createRoom
+POST {{baseUrl}}/rooms
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "number": "105",
+  "floor": 1,
+  "capacity": 2,
+  "pricePerNight": 15500.5,
+  "roomTypeId": 1
+}
+
+###
+@newRoomId = {{createRoom.response.body.$.data.id}}
+
+### Дубликат номера: 409
+POST {{baseUrl}}/rooms
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "number": "105",
+  "floor": 1,
+  "capacity": 2,
+  "pricePerNight": 15500,
+  "roomTypeId": 1
+}
+
+### Отрицательная цена: 400
+POST {{baseUrl}}/rooms
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "number": "106",
+  "floor": 1,
+  "capacity": 2,
+  "pricePerNight": -5,
+  "roomTypeId": 1
+}
+
+### Строка вместо числа: 400
+POST {{baseUrl}}/rooms
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "number": "106",
+  "floor": 1,
+  "capacity": 2,
+  "pricePerNight": "100",
+  "roomTypeId": 1
+}
+
+### Несуществующий тип номера: 400
+POST {{baseUrl}}/rooms
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "number": "106",
+  "floor": 1,
+  "capacity": 2,
+  "pricePerNight": 100,
+  "roomTypeId": 999
+}
+
+### Изменение номера: 200
+PATCH {{baseUrl}}/rooms/{{newRoomId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "pricePerNight": 17000
+}
+
+### Пустой PATCH: 400
+PATCH {{baseUrl}}/rooms/{{newRoomId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{}
+
+### Удаление номера, у которого есть брони (101): 409
+DELETE {{baseUrl}}/rooms/{{room101Id}}
+Authorization: Bearer {{adminToken}}
+
+### Удаление нового номера (уборка): 200
+DELETE {{baseUrl}}/rooms/{{newRoomId}}
+Authorization: Bearer {{adminToken}}
+
+### Повторное удаление: 404
+DELETE {{baseUrl}}/rooms/{{newRoomId}}
+Authorization: Bearer {{adminToken}}
+
+### =====================================================
+### 4. БРОНИРОВАНИЯ
+### =====================================================
+# Даты ниже в 2027 году. Если они устареют, замените на будущие.
+# В конце раздела бронь удаляется, поэтому раздел можно запускать повторно.
+
+### Список броней без токена: 401
+GET {{baseUrl}}/bookings
+
+### Создание брони пользователем; userId, totalPrice и status из тела игнорируются: 201
+# Ожидается: userId равен id пользователя anna, status PENDING, totalPrice 48000 (3 ночи по 16000)
+# @name createBooking
+POST {{baseUrl}}/bookings
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "roomId": {{room103Id}},
+  "checkIn": "2027-05-10",
+  "checkOut": "2027-05-13",
+  "guestsCount": 2,
+  "userId": 1,
+  "totalPrice": 1,
+  "status": "CONFIRMED"
+}
+
+###
+@bookingId = {{createBooking.response.body.$.data.id}}
+
+### Пересечение дат: 409
+POST {{baseUrl}}/bookings
+Authorization: Bearer {{borisToken}}
+Content-Type: application/json
+
+{
+  "roomId": {{room103Id}},
+  "checkIn": "2027-05-12",
+  "checkOut": "2027-05-15",
+  "guestsCount": 1
+}
+
+### Заезд в прошлом: 400
+POST {{baseUrl}}/bookings
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "roomId": {{room103Id}},
+  "checkIn": "2020-01-01",
+  "checkOut": "2020-01-03",
+  "guestsCount": 2
+}
+
+### Выезд не позже заезда: 400
+POST {{baseUrl}}/bookings
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "roomId": {{room103Id}},
+  "checkIn": "2027-06-10",
+  "checkOut": "2027-06-09",
+  "guestsCount": 2
+}
+
+### Больше 30 ночей: 400
+POST {{baseUrl}}/bookings
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "roomId": {{room103Id}},
+  "checkIn": "2027-06-01",
+  "checkOut": "2027-07-02",
+  "guestsCount": 2
+}
+
+### Гостей больше вместимости номера: 400
+POST {{baseUrl}}/bookings
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "roomId": {{room103Id}},
+  "checkIn": "2027-06-01",
+  "checkOut": "2027-06-03",
+  "guestsCount": 3
+}
+
+### Несуществующий номер: 400
+POST {{baseUrl}}/bookings
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "roomId": 9999,
+  "checkIn": "2027-06-01",
+  "checkOut": "2027-06-03",
+  "guestsCount": 2
+}
+
+### Список броней пользователя (только свои): 200
+GET {{baseUrl}}/bookings
+Authorization: Bearer {{userToken}}
+
+### Список броней администратора (все): 200
+GET {{baseUrl}}/bookings?limit=50
+Authorization: Bearer {{adminToken}}
+
+### Фильтр по статусу: 200
+GET {{baseUrl}}/bookings?status=CONFIRMED
+Authorization: Bearer {{adminToken}}
+
+### Фильтр по номеру: 200
+GET {{baseUrl}}/bookings?roomId={{room103Id}}
+Authorization: Bearer {{adminToken}}
+
+### Фильтр по датам заезда: 200
+GET {{baseUrl}}/bookings?dateFrom=2026-12-01&dateTo=2026-12-31
+Authorization: Bearer {{adminToken}}
+
+### Неверный диапазон дат: 400
+GET {{baseUrl}}/bookings?dateFrom=2026-12-31&dateTo=2026-12-01
+Authorization: Bearer {{adminToken}}
+
+### Своя бронь: 200
+GET {{baseUrl}}/bookings/{{bookingId}}
+Authorization: Bearer {{userToken}}
+
+### Бронь пользователя anna глазами администратора: 200
+GET {{baseUrl}}/bookings/{{bookingId}}
+Authorization: Bearer {{adminToken}}
+
+### Чужая бронь (boris смотрит бронь anna): 403
+GET {{baseUrl}}/bookings/{{bookingId}}
+Authorization: Bearer {{borisToken}}
+
+### Несуществующая бронь: 404
+GET {{baseUrl}}/bookings/9999
+Authorization: Bearer {{userToken}}
+
+### Изменение чужой брони: 403
+PATCH {{baseUrl}}/bookings/{{bookingId}}
+Authorization: Bearer {{borisToken}}
+Content-Type: application/json
+
+{
+  "guestsCount": 1
+}
+
+### Изменение даты выезда, пересчёт totalPrice (2 ночи, 32000): 200
+PATCH {{baseUrl}}/bookings/{{bookingId}}
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "checkOut": "2027-05-12"
+}
+
+### Изменение числа гостей: 200
+PATCH {{baseUrl}}/bookings/{{bookingId}}
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "guestsCount": 1
+}
+
+### Пустой PATCH: 400
+PATCH {{baseUrl}}/bookings/{{bookingId}}
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{}
+
+### PATCH только с запрещёнными полями: 400
+PATCH {{baseUrl}}/bookings/{{bookingId}}
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "totalPrice": 1,
+  "userId": 1
+}
+
+### Пользователь пытается подтвердить бронь: 403
+PATCH {{baseUrl}}/bookings/{{bookingId}}
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "status": "CONFIRMED"
+}
+
+### Администратор подтверждает бронь: 200
+PATCH {{baseUrl}}/bookings/{{bookingId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "CONFIRMED"
+}
+
+### Пользователь отменяет свою бронь: 200
+PATCH {{baseUrl}}/bookings/{{bookingId}}
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "status": "CANCELLED"
+}
+
+### Пользователь меняет отменённую бронь: 403
+PATCH {{baseUrl}}/bookings/{{bookingId}}
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "guestsCount": 2
+}
+
+### Удаление чужой брони: 403
+DELETE {{baseUrl}}/bookings/{{bookingId}}
+Authorization: Bearer {{borisToken}}
+
+### Удаление своей брони (уборка): 200
+DELETE {{baseUrl}}/bookings/{{bookingId}}
+Authorization: Bearer {{userToken}}
+
+### Повторное удаление: 404
+DELETE {{baseUrl}}/bookings/{{bookingId}}
+Authorization: Bearer {{userToken}}
+
+### =====================================================
+### 5. ПОЛЬЗОВАТЕЛИ (только ADMIN)
+### =====================================================
+
+### Список пользователей гостем: 401
+GET {{baseUrl}}/users
+
+### Список пользователей обычным пользователем: 403
+GET {{baseUrl}}/users
+Authorization: Bearer {{userToken}}
+
+### Список пользователей администратором, без passwordHash: 200
+GET {{baseUrl}}/users
+Authorization: Bearer {{adminToken}}
+
+### Пагинация: 200
+GET {{baseUrl}}/users?limit=2&page=2
+Authorization: Bearer {{adminToken}}
+
+### Слишком большой limit: 400
+GET {{baseUrl}}/users?limit=100
+Authorization: Bearer {{adminToken}}
+
+### Пользователь пытается назначить себя администратором: 403
+PATCH {{baseUrl}}/users/{{userId}}/role
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "role": "ADMIN"
+}
+
+### Администратор назначает anna администратором: 200
+PATCH {{baseUrl}}/users/{{userId}}/role
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "role": "ADMIN"
+}
+
+### Возвращаем роль USER (уборка): 200
+PATCH {{baseUrl}}/users/{{userId}}/role
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "role": "USER"
+}
+
+### Недопустимая роль: 400
+PATCH {{baseUrl}}/users/{{userId}}/role
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "role": "SUPERUSER"
+}
+
+### Несуществующий пользователь: 404
+PATCH {{baseUrl}}/users/9999/role
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "role": "USER"
+}
+
+### Понижение последнего администратора: 409
+# Срабатывает, если в системе один администратор
+PATCH {{baseUrl}}/users/{{adminId}}/role
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "role": "USER"
+}
